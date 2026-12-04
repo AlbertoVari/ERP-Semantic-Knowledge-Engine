@@ -3,7 +3,10 @@ documents:
   folder: "../documenti"
   recursive: true
 knowledge_base:
-  output: "../kb/TSE_Knowledge_v004.db"
+  output: "../kb/TSE_Knowledge_v006.db"
 embeddings:
   enabled: true
   model: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+ontology:
+  enabled: true
+  cloud_extraction: false

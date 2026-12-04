@@ -1,0 +1,19 @@
+@prefix erp: <https://example.org/erp-knowledge#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+erp:Ontology a owl:Ontology .
+erp:Concept a owl:Class .
+erp:Functionality a owl:Class ; rdfs:subClassOf erp:Concept .
+erp:Parameter a owl:Class ; rdfs:subClassOf erp:Concept .
+erp:Process a owl:Class ; rdfs:subClassOf erp:Concept .
+erp:Value a owl:Class ; rdfs:subClassOf erp:Concept .
+erp:Evidence a owl:Class .
+erp:relatedTo a owl:ObjectProperty .
+erp:requires a owl:ObjectProperty ; rdfs:subPropertyOf erp:relatedTo .
+erp:usesParameter a owl:ObjectProperty ; rdfs:domain erp:Functionality ; rdfs:range erp:Parameter ; rdfs:subPropertyOf erp:relatedTo .
+erp:suggestedValue a owl:ObjectProperty ; rdfs:domain erp:Parameter ; rdfs:range erp:Value ; rdfs:subPropertyOf erp:relatedTo .
+erp:partOf a owl:ObjectProperty ; rdfs:subPropertyOf erp:relatedTo ; owl:inverseOf erp:contains .
+erp:contains a owl:ObjectProperty ; rdfs:subPropertyOf erp:relatedTo .
+erp:documentedIn a owl:ObjectProperty ; rdfs:range erp:Evidence .
+erp:coOccursWith a owl:ObjectProperty, owl:SymmetricProperty ; rdfs:subPropertyOf erp:relatedTo .
+erp:mentionedIn a owl:ObjectProperty ; rdfs:subPropertyOf erp:documentedIn .

@@ -92,6 +92,14 @@ def rank(db, rows, question, mode='hybrid'):
     mentions=list(db.execute('SELECT entity_id,fact_id FROM mentions'))
     nodes={a for a,b in mentions if b in ids}
     nodes.update(concepts(question))
+    if mode == 'ontology' and 'rdf_triples' in tables:
+        # Traverse materialized OWL relatedTo links, with one bounded expansion.
+        import hashlib
+        prefix='https://example.org/erp-knowledge#'
+        lookup={('<'+prefix+'concept-'+hashlib.sha256(a.casefold().encode()).hexdigest()[:24]+'>'):a for a,b in mentions}
+        active={uri for uri,label in lookup.items() if label in nodes}
+        edges=db.execute('SELECT subject,object FROM rdf_triples WHERE predicate=?',('<'+prefix+'relatedTo>',)).fetchall()
+        nodes.update(lookup[b] for a,b in edges if a in active and b in lookup)
     related={b for a,b in mentions if a in nodes}
     return seeds + [r for r in sorted(rows,key=score,reverse=True)
                     if r['id'] in related and r['id'] not in ids][:3]

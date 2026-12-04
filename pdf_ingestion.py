@@ -49,7 +49,7 @@ def build_from_config(config_path):
             db.execute('CREATE TABLE facts(id TEXT PRIMARY KEY, subject TEXT, predicate TEXT, object TEXT, text TEXT, source TEXT)')
             db.execute('CREATE TABLE documents(id TEXT PRIMARY KEY, sha256 TEXT UNIQUE, pages INTEGER)')
             db.execute('CREATE TABLE kb_version(version TEXT)')
-            db.execute("INSERT INTO kb_version VALUES ('0.4')")
+            db.execute("INSERT INTO kb_version VALUES ('0.6')")
             db.execute('CREATE TABLE rejected_chunks(source TEXT, reason TEXT)')
             db.execute('CREATE TABLE source_catalog(doc_id TEXT PRIMARY KEY, title TEXT)')
             db.execute('CREATE TABLE build_stats(key TEXT PRIMARY KEY, value INTEGER)')
@@ -90,6 +90,10 @@ def build_from_config(config_path):
                 raise ValueError('No usable text extracted; OCR or review required.')
             options = config.get('embeddings', {})
             index(db, embeddings=options.get('enabled', False), model=options.get('model', MODEL))
+            ontology = config.get('ontology', {})
+            if ontology.get('enabled', False):
+                from ontology_engine import build_ontology
+                build_ontology(db, cloud=ontology.get('cloud_extraction', False))
             db.executemany('INSERT INTO build_stats VALUES (?,?)', [
                 ('documents', documents), ('pages',pages), ('chunks',count),
                 ('rejected',rejected), ('duplicates',duplicates), ('empty_pages',skipped)])
@@ -103,4 +107,4 @@ def build_from_config(config_path):
         Path(temp).unlink(missing_ok=True)
     print(f'KB ready: {documents} documents, {pages} pages, {count} chunks, '
           f'{duplicates} duplicates, {skipped} empty pages, {rejected} rejected chunks.')
-    print('Local ingestion only. No OpenAI calls made. Embedding model may download on first use.')
+    print('Build complete. Cloud extraction occurs only if explicitly enabled; embedding model may download on first use.')

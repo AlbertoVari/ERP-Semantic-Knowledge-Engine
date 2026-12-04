@@ -2,3 +2,5 @@ streamlit
 openai
 pypdf>=5
 PyYAML>=6
+rdflib>=7,<8
+owlrl>=7,<8

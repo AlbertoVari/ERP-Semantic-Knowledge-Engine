@@ -25,7 +25,7 @@ flowchart LR
   G --> I[Output guard]
 ```
 
-The OWL vocabulary defines functionality, parameters and values. The demo graph is populated from curated facts, not automatically derived from the ontology. V0.2 adds local PDF ingestion and page/chunk provenance. V0.4 adds optional local multilingual embeddings, hybrid retrieval, automatic controlled-vocabulary concept extraction and evidence-linked co-occurrence relationships. OWL inference and extraction of typed business rules remain planned.
+The OWL vocabulary defines functionality, parameters and values. The demo graph is populated from curated facts, not automatically derived from the ontology. V0.2 adds local PDF ingestion and page/chunk provenance. V0.4 adds optional local multilingual embeddings, hybrid retrieval, automatic controlled-vocabulary concept extraction and evidence-linked co-occurrence relationships. V0.6 adds RDF materialization, OWL-RL closure, ontology-assisted retrieval and evidence-linked typed relation candidates awaiting review.
 
 ## Quick start
 
@@ -93,6 +93,23 @@ py -3.12 -m venv .venv
 
 For legacy Python installations, install requirements.txt and set embeddings.enabled=false to build a lexical/graph-only snapshot. Existing snapshots remain readable. Filenames are displayed locally only and excluded from outbound evidence. The privacy policy rejects concrete sensitive patterns, but is not a comprehensive DLP system; review the KB before cloud use. No real documents or database are published.
 
+## V0.6 — ontology-assisted retrieval
+
+Update the local YAML output to a new snapshot (v006) and add:
+
+```yaml
+ontology:
+  enabled: true
+  cloud_extraction: false
+```
+
+Install requirements-semantic.txt for embeddings, or requirements.txt for lexical/ontology-only mode. Run the existing Builder and Explorer commands. Select the ontology search mode in the UI.
+
+- V0.5: generic OWL schema, evidence-linked RDF instances, OWL-RL materialization, local pattern-based typed relation candidates.
+- V0.6: bounded expansion through materialized relatedTo relations, combined with lexical and optional embedding ranking; local evidence remains the only generation context.
+- Optional LLM extraction: set cloud_extraction=true AND OPENAI_EXTRACTION_ENABLED=1 with approved API credentials/model. Sends filtered chunks, not filenames or paths. Costs apply. Default is off. Candidates are evidence-checked but NOT trusted facts; the UI displays them for review, and no candidate is automatically asserted or used as a business rule.
+- SQLite stores RDF triples with asserted/inferred markers and the Turtle snapshot. OWL-RL also produces vocabulary-level entailments; counts are not counts of new business facts. Co-occurrence is not causality. This is a prototype, not a fully validated ontology or a production security boundary.
+
 ## Demonstrated capabilities
 
 | Capability | Implementation |
@@ -126,8 +143,8 @@ Do not publish proprietary documents, derived knowledge or client records withou
 ## Roadmap — not yet implemented
 
 - OCR and richer PDF layout extraction.
-- LLM-assisted typed business relation extraction and human validation.
-- OWL-RL inference, SPARQL and SHACL validation.
+- Human review and controlled promotion of typed relation candidates into asserted OWL facts.
+- SHACL validation and dedicated SPARQL tools.
 - Incremental ingestion, signed snapshots and atomic publication.
 - Local semantic moderation and comprehensive privacy testing.
 - Retrieval recall, groundedness and enterprise deployment evaluation.

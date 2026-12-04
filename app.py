@@ -8,7 +8,7 @@ from explorer import ask, retrieve
 
 st.set_page_config(page_title='ERP Semantic Knowledge Explorer', layout='wide')
 st.title('ERP Semantic Knowledge Explorer')
-st.caption('V0.4 · Knowledge Base locale · Ricerca ibrida')
+st.caption('V0.6 · Knowledge Base locale · Ricerca ibrida')
 base = Path(__file__).resolve().parent
 cfg = base / 'config.local.yaml'
 default = base / 'demo.db'
@@ -18,7 +18,7 @@ try:
 except Exception:
     st.warning('Configurazione locale non leggibile.')
 path = st.sidebar.text_input('Database locale', str(default))
-mode = st.sidebar.selectbox('Ricerca', ['hybrid','lexical'], format_func=lambda x: {'hybrid':'Ibrida / grafo','lexical':'Lessicale'}[x])
+mode = st.sidebar.selectbox('Ricerca', ['ontology','hybrid','lexical'], format_func=lambda x: {'ontology':'Ontologica / OWL','hybrid':'Ibrida / grafo','lexical':'Lessicale'}[x])
 key = bool(os.getenv('OPENAI_API_KEY'))
 st.sidebar.write('Chiave API: presente' if key else 'Chiave API: assente')
 cloud = st.sidebar.checkbox('Generazione OpenAI (contenuti autorizzati)', value=False,
@@ -34,6 +34,8 @@ try:
         for table in ('entities','relationships','embeddings'):
             stats[table] = db.execute('SELECT count(*) FROM '+table).fetchone()[0] if table in tables else 0
         titles = dict(db.execute('SELECT doc_id,title FROM source_catalog')) if 'source_catalog' in tables else {}
+        rdf_count = db.execute('SELECT count(*),coalesce(sum(inferred),0) FROM rdf_triples').fetchone() if 'rdf_triples' in tables else (0,0)
+        candidates = db.execute('SELECT c.subject,c.predicate,c.object,c.evidence,f.source,c.status FROM relation_candidates c JOIN facts f ON c.fact_id=f.id LIMIT 200').fetchall() if 'relation_candidates' in tables else []
         rejected = db.execute('SELECT source,reason FROM rejected_chunks').fetchall() if 'rejected_chunks' in tables else []
     st.success('Knowledge Base leggibile')
 except (sqlite3.Error, ValueError, OSError):
@@ -43,6 +45,12 @@ cols = st.columns(4)
 for col, label, name in zip(cols,['Documenti','Pagine','Frammenti','Concetti'],['documents','pages','chunks','entities']):
     col.metric(label,stats.get(name,'—'))
 st.caption(f"Relazioni di co-occorrenza: {stats['relationships']} · Embedding: {stats['embeddings']}")
+st.caption(f'Triple RDF: {rdf_count[0]} · Triple inferite OWL-RL: {rdf_count[1]}')
+if candidates:
+    with st.expander('Relazioni tipizzate candidate — da validare'):
+        st.table([dict(zip(['Soggetto','Relazione','Oggetto','Evidenza','Fonte','Stato'],r)) for r in candidates])
+if mode == 'ontology' and not rdf_count[0]:
+    st.info('Snapshot senza ontologia: ricerca ibrida di fallback.')
 if rejected:
     with st.expander(f'Controllo privacy: {len(rejected)} frammenti esclusi'):
         st.table([{'Fonte':s,'Motivo':r} for s,r in rejected])
