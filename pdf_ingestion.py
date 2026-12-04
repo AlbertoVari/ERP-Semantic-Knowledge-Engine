@@ -53,13 +53,13 @@ def build_from_config(config_path):
             db.execute('CREATE TABLE rejected_chunks(source TEXT, reason TEXT)')
             db.execute('CREATE TABLE source_catalog(doc_id TEXT PRIMARY KEY, title TEXT)')
             db.execute('CREATE TABLE build_stats(key TEXT PRIMARY KEY, value INTEGER)')
-            for index, path in enumerate(paths, 1):
+            for doc_number, path in enumerate(paths, 1):
                 digest = hashlib.sha256(path.read_bytes()).hexdigest()
                 if digest in seen:
                     duplicates += 1
                     continue
                 seen.add(digest)
-                doc = f'DOC-{index:04d}'
+                doc = f'DOC-{doc_number:04d}'
                 try:
                     reader = PdfReader(path)
                     texts = [page.extract_text() or '' for page in reader.pages]
