@@ -1,0 +1,12 @@
+@prefix erp: <https://example.org/erp-demo#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+erp:Ontology a owl:Ontology .
+erp:Functionality a owl:Class .
+erp:Parameter a owl:Class .
+erp:Value a owl:Class .
+erp:usesParameter a owl:ObjectProperty ; rdfs:domain erp:Functionality ; rdfs:range erp:Parameter .
+erp:suggestedValue a owl:ObjectProperty ; rdfs:domain erp:Parameter ; rdfs:range erp:Value .
+erp:Closure a erp:Functionality ; erp:usesParameter erp:PostingCode .
+erp:PostingCode a erp:Parameter ; erp:suggestedValue erp:Demo900 .
+erp:Demo900 a erp:Value ; rdfs:label "DEMO-900" .

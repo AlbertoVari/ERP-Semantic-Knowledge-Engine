@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="510" viewBox="0 0 1000 510" role="img" aria-labelledby="title">
+<title id="title">ERP Semantic Knowledge Engine architecture</title>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#64748b"/></marker></defs>
+<rect width="1000" height="510" rx="18" fill="#0f172a"/>
+<g font-family="Arial,sans-serif" fill="#f8fafc"><text x="32" y="42" font-size="25" font-weight="bold">ERP Semantic Knowledge Engine</text><text x="32" y="68" font-size="14" fill="#94a3b8">Independent ingestion • portable knowledge • local consultation</text></g>
+<rect x="28" y="92" width="944" height="314" rx="12" fill="#1e293b" stroke="#475569"/>
+<text x="48" y="119" font-family="Arial" font-size="13" fill="#cbd5e1">ENTERPRISE / LOCAL TRUST BOUNDARY</text>
+<g stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow)"><path d="M230 192H275"/><path d="M465 192H510"/><path d="M700 192H745"/><path d="M845 239V274"/><path d="M745 324H700"/><path d="M605 367V443"/></g>
+<g font-family="Arial,sans-serif" text-anchor="middle" fill="#f8fafc">
+<rect x="48" y="145" width="182" height="94" rx="10" fill="#334155"/><text x="139" y="174" font-size="17" font-weight="bold">Knowledge inputs</text><text x="139" y="197" font-size="13">Synthetic facts</text><text x="139" y="217" font-size="12" fill="#cbd5e1">OWL model fixture</text>
+<rect x="275" y="145" width="190" height="94" rx="10" fill="#5b21b6"/><text x="370" y="174" font-size="17" font-weight="bold">Builder</text><text x="370" y="197" font-size="13">Offline graph ingestion</text><text x="370" y="217" font-size="12">Independent execution</text>
+<rect x="510" y="145" width="190" height="94" rx="10" fill="#115e59"/><text x="605" y="174" font-size="17" font-weight="bold">SQLite snapshot</text><text x="605" y="197" font-size="13">Facts • relations • sources</text><text x="605" y="217" font-size="12">Shared file / local copy</text>
+<rect x="745" y="145" width="200" height="94" rx="10" fill="#1d4ed8"/><text x="845" y="174" font-size="17" font-weight="bold">Local Explorer</text><text x="845" y="197" font-size="13">VS Code / Streamlit</text><text x="845" y="217" font-size="12">Read-only + input guard</text>
+<rect x="745" y="274" width="200" height="93" rx="10" fill="#1d4ed8"/><text x="845" y="303" font-size="17" font-weight="bold">Graph retrieval</text><text x="845" y="326" font-size="13">Lexical seeds + one hop</text><text x="845" y="347" font-size="12">Evidence available offline</text>
+<rect x="510" y="274" width="190" height="93" rx="10" fill="#92400e"/><text x="605" y="303" font-size="17" font-weight="bold">Privacy guard</text><text x="605" y="326" font-size="13">Minimal payload</text><text x="605" y="347" font-size="12">No physical path fields</text>
+<rect x="48" y="274" width="417" height="93" rx="10" fill="#263449" stroke="#64748b" stroke-dasharray="5 4"/><text x="256" y="303" font-size="16" font-weight="bold">Planned semantic extensions</text><text x="256" y="326" font-size="13">PDF ingestion · local embeddings · OWL-RL</text><text x="256" y="347" font-size="12" fill="#cbd5e1">SHACL validation · signed snapshots</text>
+<rect x="510" y="443" width="190" height="48" rx="10" fill="#334155" stroke="#94a3b8"/><text x="605" y="472" font-size="16" font-weight="bold">OpenAI API (optional)</text>
+<text x="735" y="472" text-anchor="start" font-size="12" fill="#94a3b8">HTTPS / approved evidence only</text>
+<text x="48" y="472" text-anchor="start" font-size="12" fill="#94a3b8">Prototype architecture · AlbertoVari</text></g></svg>
