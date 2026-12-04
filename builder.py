@@ -16,5 +16,12 @@ def build(output):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('--output', required=True)
-    build(parser.parse_args().output)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--output', help='Build synthetic demo')
+    mode.add_argument('--config', help='Build private PDF snapshot')
+    args = parser.parse_args()
+    if args.config:
+        from pdf_ingestion import build_from_config
+        build_from_config(args.config)
+    else:
+        build(args.output)

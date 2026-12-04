@@ -25,7 +25,7 @@ flowchart LR
   G --> I[Output guard]
 ```
 
-The OWL vocabulary defines functionality, parameters and values. The demo graph is populated from curated facts, not automatically derived from the ontology. The target architecture adds PDF ingestion, local embeddings and OWL inference.
+The OWL vocabulary defines functionality, parameters and values. The demo graph is populated from curated facts, not automatically derived from the ontology. V0.2 adds local PDF ingestion and page/chunk provenance. Local embeddings, automatic semantic relationship extraction and OWL inference remain planned.
 
 ## Quick start
 
@@ -45,6 +45,34 @@ python -m streamlit run app.py --server.address 127.0.0.1
 ```
 
 Optional cloud generation requires OPENAI_API_KEY and OPENAI_MODEL environment variables and separately billed API access. Set OPENAI_ENABLED=1 explicitly for authorized cloud processing. By default the demo returns retrieved evidence offline.
+
+## V0.2 — private PDF ingestion (Windows / VS Code)
+
+Keep private PDFs outside Git or inside the ignored documenti directory. Never commit private data.
+
+```powershell
+python -m pip install -r requirements.txt
+Copy-Item config.example.yaml config.local.yaml
+python builder.py --config config.local.yaml
+python explorer.py kb/TSE_Knowledge_v001.db "Quale causale ERP utilizzare per la chiusura effetti?"
+python -m streamlit run app.py --server.address 127.0.0.1
+```
+
+Edit config.local.yaml to point to your local PDF folder and a new output filename. Paths are relative to the config file. Existing snapshots are never overwritten. The output must reside on a local filesystem supporting hard links (e.g. NTFS). Copy completed snapshots to an authorized share only after review.
+
+The builder extracts text page by page, deduplicates PDFs by SHA-256, creates overlapping chunks, rejects chunks matching the demo privacy policy, and writes anonymous document/page/chunk IDs into SQLite. The console reports document/page counts, blank pages and rejected chunks. It makes no cloud calls. Scanned pages require OCR (not implemented). Document filenames and physical paths are not stored. Keep a separate private mapping for source IDs; IDs follow sorted file order and can change between builds.
+
+The real-PDF graph currently links pages to chunks; it is not a semantic ERP entity graph yet. Retrieval remains lexical plus graph expansion. Extra legacy configuration sections for OpenAI, embeddings and ontology do not activate features in this release.
+
+Optional consultation via OpenAI (only after company approval):
+
+```powershell
+$env:OPENAI_ENABLED = "1"
+$env:OPENAI_MODEL = "gpt-4.1-mini"
+# Supply OPENAI_API_KEY securely in your local environment.
+```
+
+The sample model is configurable; API access is billed separately. Do not send sensitive documents or questions without authorization. The guards are illustrative, not a DLP guarantee.
 
 ## Demonstrated capabilities
 
@@ -78,7 +106,8 @@ Do not publish proprietary documents, derived knowledge or client records withou
 
 ## Roadmap — not yet implemented
 
-- PDF ingestion and page-level provenance.
+- OCR and richer PDF layout extraction.
+- Automatic entity and semantic relationship extraction.
 - Local multilingual embeddings and hybrid ranking.
 - OWL-RL inference, SPARQL and SHACL validation.
 - Incremental ingestion, signed snapshots and atomic publication.

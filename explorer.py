@@ -4,13 +4,14 @@ import os
 import re
 import sqlite3
 from pathlib import Path
+from contextlib import closing
 from security import validate
 
 
 def retrieve(path, question):
     question = validate(question, query=True)
     words = set(re.findall(r'\w{4,}', question.lower()))
-    with sqlite3.connect(Path(path).resolve().as_uri() + '?mode=ro', uri=True) as db:
+    with closing(sqlite3.connect(Path(path).resolve().as_uri() + '?mode=ro', uri=True)) as db:
         db.row_factory = sqlite3.Row
         rows = [dict(row) for row in db.execute('SELECT * FROM facts')]
     ranked = sorted(rows, key=lambda row: -len(words & set(re.findall(r'\w+', row['text'].lower()))))
@@ -24,6 +25,10 @@ def ask(path, question):
     if not rows:
         return 'Nessuna fonte pertinente.'
     context = json.dumps([{k: row[k] for k in ('text', 'source')} for row in rows], ensure_ascii=False)
+    # Validate raw fields before serialization; JSON escaping must not hide paths.
+    for row in rows:
+        validate(row['text'])
+        validate(row['source'])
     validate(context)
     if os.getenv('OPENAI_ENABLED') != '1':
         return '\n'.join(f"[{row['source']}] {row['text']}" for row in rows)

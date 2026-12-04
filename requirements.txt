@@ -1,2 +1,4 @@
 streamlit
 openai
+pypdf>=5
+PyYAML>=6

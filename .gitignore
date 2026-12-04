@@ -5,3 +5,12 @@ __pycache__/
 *.db-*
 *.pdf
 config.local.*
+documenti/
+kb/
+logs/
+staging/
+reports/
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.env
