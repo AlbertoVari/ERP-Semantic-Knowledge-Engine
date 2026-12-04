@@ -13,3 +13,25 @@ def validate(text, query=False):
     if query and (not 0 < len(normalized) <= 2000 or not DOMAIN.search(normalized)):
         raise ValueError('Request outside demo scope')
     return normalized
+
+
+# Document policy is separate from query moderation. Technical vocabulary
+# such as UNC or password is not itself a secret. Concrete sensitive
+# patterns and injection-like instructions still quarantine a whole chunk.
+DOC_PATH = re.compile(r'\\\\|(?<!\w)[a-z]:[\\/]|file:|https?://|(?<!:)//[\w.-]+/|[\w.-]+\.(?:local|internal|corp)\b',re.I)
+DOC_SECRET = re.compile(r'\bsk-[\w-]+|\b(?:password|api[_ ]?key|token)\s*[:=]\s*\S+|\b(?:10|127|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d+(?:\.\d+)?',re.I)
+
+def privacy_reason(text):
+    normalized = unicodedata.normalize('NFKC',text)
+    if DOC_PATH.search(normalized):
+        return 'path_or_url'
+    if DOC_SECRET.search(normalized):
+        return 'credential_or_private_ip'
+    if BLOCK.search(normalized):
+        return 'offensive_or_injection_pattern'
+    return None
+
+def validate_evidence(text):
+    if privacy_reason(text):
+        raise ValueError('Evidence blocked by privacy policy')
+    return unicodedata.normalize('NFKC', text)

@@ -25,7 +25,7 @@ flowchart LR
   G --> I[Output guard]
 ```
 
-The OWL vocabulary defines functionality, parameters and values. The demo graph is populated from curated facts, not automatically derived from the ontology. V0.2 adds local PDF ingestion and page/chunk provenance. Local embeddings, automatic semantic relationship extraction and OWL inference remain planned.
+The OWL vocabulary defines functionality, parameters and values. The demo graph is populated from curated facts, not automatically derived from the ontology. V0.2 adds local PDF ingestion and page/chunk provenance. V0.4 adds optional local multilingual embeddings, hybrid retrieval, automatic controlled-vocabulary concept extraction and evidence-linked co-occurrence relationships. OWL inference and extraction of typed business rules remain planned.
 
 ## Quick start
 
@@ -62,7 +62,7 @@ Edit config.local.yaml to point to your local PDF folder and a new output filena
 
 The builder extracts text page by page, deduplicates PDFs by SHA-256, creates overlapping chunks, rejects chunks matching the demo privacy policy, and writes anonymous document/page/chunk IDs into SQLite. The console reports document/page counts, blank pages and rejected chunks. It makes no cloud calls. Scanned pages require OCR (not implemented). Document filenames and physical paths are not stored. Keep a separate private mapping for source IDs; IDs follow sorted file order and can change between builds.
 
-The real-PDF graph currently links pages to chunks; it is not a semantic ERP entity graph yet. Retrieval remains lexical plus graph expansion. Extra legacy configuration sections for OpenAI, embeddings and ontology do not activate features in this release.
+The V0.4 graph adds ERP concept mentions and co-occurrence links. These are associations, not proven business dependencies. The optional embedding index supports hybrid retrieval. Older snapshots remain readable.
 
 Optional consultation via OpenAI (only after company approval):
 
@@ -73,6 +73,25 @@ $env:OPENAI_MODEL = "gpt-4.1-mini"
 ```
 
 The sample model is configurable; API access is billed separately. Do not send sensitive documents or questions without authorization. The guards are illustrative, not a DLP guarantee.
+
+## V0.4 cumulative release (V0.2.1 + V0.3 + V0.4)
+
+Use Python 3.11 or 3.12 in a separate virtual environment for the semantic dependencies (PyTorch wheels may not be available for newer interpreters). The first embedding run downloads a public multilingual model; document embedding computation is local. No OpenAI calls are made by the builder.
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-semantic.txt
+# Edit your existing config.local.yaml using config.example.yaml as a guide.
+# Select a NEW output filename, never overwrite v001.
+.\.venv\Scripts\python.exe builder.py --config config.local.yaml
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.address 127.0.0.1
+```
+
+- V0.2.1: Italian UI, YAML default path, database metrics, local source filenames, reason-coded quarantine, explicit cloud opt-in.
+- V0.3: optional multilingual MiniLM embeddings stored in SQLite; cosine similarity and lexical hybrid ranking.
+- V0.4: automatic dictionary-based ERP concept extraction and evidence-linked co-occurrence graph expansion. This is not LLM-based extraction of typed relations or OWL inference.
+
+For legacy Python installations, install requirements.txt and set embeddings.enabled=false to build a lexical/graph-only snapshot. Existing snapshots remain readable. Filenames are displayed locally only and excluded from outbound evidence. The privacy policy rejects concrete sensitive patterns, but is not a comprehensive DLP system; review the KB before cloud use. No real documents or database are published.
 
 ## Demonstrated capabilities
 
@@ -107,8 +126,7 @@ Do not publish proprietary documents, derived knowledge or client records withou
 ## Roadmap — not yet implemented
 
 - OCR and richer PDF layout extraction.
-- Automatic entity and semantic relationship extraction.
-- Local multilingual embeddings and hybrid ranking.
+- LLM-assisted typed business relation extraction and human validation.
 - OWL-RL inference, SPARQL and SHACL validation.
 - Incremental ingestion, signed snapshots and atomic publication.
 - Local semantic moderation and comprehensive privacy testing.

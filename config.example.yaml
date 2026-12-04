@@ -1,8 +1,9 @@
 # Copy to config.local.yaml; never commit private paths.
 documents:
-  folder: "./documenti"
+  folder: "../documenti"
   recursive: true
 knowledge_base:
-  output: "./kb/TSE_Knowledge_v001.db"
-# V0.2 ingestion is strictly local. Cloud consultation is opt-in via
-# environment variables; no cloud extraction or embeddings yet.
+  output: "../kb/TSE_Knowledge_v004.db"
+embeddings:
+  enabled: true
+  model: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2

@@ -6,7 +6,8 @@ import tempfile
 import os
 from pathlib import Path
 from contextlib import closing
-from security import validate
+from security import validate, privacy_reason
+from semantic_index import index, MODEL
 
 def chunks(text, size=1600, overlap=200):
     text = re.sub(r'\s+', ' ', text).strip()
@@ -48,7 +49,10 @@ def build_from_config(config_path):
             db.execute('CREATE TABLE facts(id TEXT PRIMARY KEY, subject TEXT, predicate TEXT, object TEXT, text TEXT, source TEXT)')
             db.execute('CREATE TABLE documents(id TEXT PRIMARY KEY, sha256 TEXT UNIQUE, pages INTEGER)')
             db.execute('CREATE TABLE kb_version(version TEXT)')
-            db.execute("INSERT INTO kb_version VALUES ('0.2')")
+            db.execute("INSERT INTO kb_version VALUES ('0.4')")
+            db.execute('CREATE TABLE rejected_chunks(source TEXT, reason TEXT)')
+            db.execute('CREATE TABLE source_catalog(doc_id TEXT PRIMARY KEY, title TEXT)')
+            db.execute('CREATE TABLE build_stats(key TEXT PRIMARY KEY, value INTEGER)')
             for index, path in enumerate(paths, 1):
                 digest = hashlib.sha256(path.read_bytes()).hexdigest()
                 if digest in seen:
@@ -63,6 +67,8 @@ def build_from_config(config_path):
                     raise RuntimeError(f'{doc}: PDF extraction failed; snapshot not published.') from None
                 db.execute('INSERT INTO documents VALUES (?,?,?)', (doc, digest, len(texts)))
                 documents += 1
+                # Filename for local display only; never included in outbound evidence.
+                db.execute('INSERT INTO source_catalog VALUES (?,?)',(doc,path.stem))
                 for number, text in enumerate(texts, 1):
                     pages += 1
                     if not text.strip():
@@ -70,10 +76,10 @@ def build_from_config(config_path):
                         continue
                     page_id = f'{doc}-P{number:04d}'
                     for part, fragment in enumerate(chunks(text), 1):
-                        try:
-                            fragment = validate(fragment)
-                        except ValueError:
+                        reason = privacy_reason(fragment)
+                        if reason:
                             rejected += 1
+                            db.execute('INSERT INTO rejected_chunks VALUES (?,?)',(page_id,reason))
                             continue
                         chunk_id = f'{page_id}-C{part:03d}'
                         db.execute('INSERT INTO facts VALUES (?,?,?,?,?,?)',
@@ -82,6 +88,11 @@ def build_from_config(config_path):
                 print(f'{doc}: {len(texts)} pages processed')
             if not count:
                 raise ValueError('No usable text extracted; OCR or review required.')
+            options = config.get('embeddings', {})
+            index(db, embeddings=options.get('enabled', False), model=options.get('model', MODEL))
+            db.executemany('INSERT INTO build_stats VALUES (?,?)', [
+                ('documents', documents), ('pages',pages), ('chunks',count),
+                ('rejected',rejected), ('duplicates',duplicates), ('empty_pages',skipped)])
             if db.execute('PRAGMA integrity_check').fetchone()[0] != 'ok':
                 raise RuntimeError('Database integrity check failed.')
         if output.exists():
@@ -92,4 +103,4 @@ def build_from_config(config_path):
         Path(temp).unlink(missing_ok=True)
     print(f'KB ready: {documents} documents, {pages} pages, {count} chunks, '
           f'{duplicates} duplicates, {skipped} empty pages, {rejected} rejected chunks.')
-    print('Local ingestion only. No API calls made.')
+    print('Local ingestion only. No OpenAI calls made. Embedding model may download on first use.')
